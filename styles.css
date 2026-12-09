@@ -935,6 +935,7 @@ footer {
 }
 .footer-cta h4 { color: var(--archer-yellow) !important; margin-bottom: 10px; }
 .footer-cta p { margin-bottom: 20px; color: rgba(255,255,255,0.72); font-size: 0.9rem; }
+.footer-cta .footer-ein { margin: 18px 0 0; font-size: 0.78rem; line-height: 1.5; color: rgba(255,255,255,0.6); }
 .footer-copyright {
     border-top: 1px solid #1c2129;
     padding-top: 20px;
