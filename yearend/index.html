@@ -43,24 +43,27 @@
     .meter-bar-wrap { position: relative; padding-top: 30px; padding-bottom: 30px; }
     .meter-bar {
         position: relative; height: 26px; border-radius: 13px; overflow: hidden;
-        background: linear-gradient(to right, #dfe9f6 0, #dfe9f6 60%, #efe9d6 60%, #efe9d6 100%);
+        background: linear-gradient(to right, #dfe9f6 0, #dfe9f6 71.4286%, #efe9d6 71.4286%, #efe9d6 100%);
     }
     .meter-fill {
-        position: absolute; left: 0; top: 0; bottom: 0; width: 0;
-        background: linear-gradient(to right, var(--archer-blue), var(--dark-blue));
-        border-radius: 13px; transition: width 1.2s cubic-bezier(.2,.7,.2,1);
+        position: absolute; left: 28.5714%; top: 0; bottom: 0; width: 0;
+        background: var(--archer-blue);
+        border-radius: 0 13px 13px 0; transition: width 1.2s cubic-bezier(.2,.7,.2,1);
     }
-    .meter-mark { position: absolute; left: 60%; top: 22px; bottom: 22px; width: 2px; background: var(--dark-blue); }
+    .meter-base { position: absolute; left: 0; top: 0; bottom: 0; width: 28.5714%; background: var(--dark-blue); }
+    .meter-mark { position: absolute; left: 71.4286%; top: 22px; bottom: 22px; width: 2px; background: var(--dark-blue); }
     .meter-zone {
         position: absolute; top: 0; font-family: 'Poppins', sans-serif; font-weight: 600;
         font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--archer-blue);
     }
-    .meter-zone.z3 { left: 0; }
-    .meter-zone.z2 { left: 60%; padding-left: 8px; color: #8a7a3a; }
+    .meter-zone.z1 { left: 0; color: var(--dark-blue); }
+    .meter-zone.z3 { left: 28.5714%; padding-left: 8px; }
+    .meter-zone.z2 { left: 71.4286%; padding-left: 8px; color: #8a7a3a; }
     .meter-tick { position: absolute; bottom: 0; font-size: 0.8rem; color: var(--muted); font-family: 'Poppins', sans-serif; }
     .meter-tick.t0 { left: 0; }
-    .meter-tick.t30 { left: 60%; transform: translateX(-50%); }
-    .meter-tick.t50 { right: 0; }
+    .meter-tick.t20 { left: 28.5714%; transform: translateX(-50%); }
+    .meter-tick.t50 { left: 71.4286%; transform: translateX(-50%); }
+    .meter-tick.t70 { right: 0; }
     .meter-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 22px 0 0; }
     .meter-facts div { background: var(--cream); border-radius: 8px; padding: 14px 12px; text-align: center; }
     .meter-facts dt {
@@ -196,22 +199,25 @@
                     <!-- Fallback figures: used until the Google Sheet answers, and if it never does. -->
                     <div class="meter-card" id="meter" data-raised="0" data-updated="">
                         <p class="meter-status" id="meter-status">Right now, every new gift is tripled.</p>
-                        <p class="meter-sub" id="meter-sub">The first $30,000 in new gifts is matched by both donors.</p>
+                        <p class="meter-sub" id="meter-sub">The next $30,000 in new gifts is matched by both donors.</p>
                         <div class="meter-bar-wrap">
+                            <span class="meter-zone z1">Matched</span>
                             <span class="meter-zone z3">Tripled</span>
                             <span class="meter-zone z2">Doubled</span>
-                            <div class="meter-bar" role="progressbar" aria-label="New gifts toward the $50,000 challenge" aria-valuemin="0" aria-valuemax="50000" aria-valuenow="0" id="meter-bar">
+                            <div class="meter-bar" role="progressbar" aria-label="Gifts toward the $70,000 challenge, including $20,000 already matched" aria-valuemin="0" aria-valuemax="70000" aria-valuenow="20000" id="meter-bar">
+                                <div class="meter-base"></div>
                                 <div class="meter-fill" id="meter-fill"></div>
                             </div>
                             <span class="meter-mark" aria-hidden="true"></span>
                             <span class="meter-tick t0">$0</span>
-                            <span class="meter-tick t30">$30,000</span>
+                            <span class="meter-tick t20">$20,000</span>
                             <span class="meter-tick t50">$50,000</span>
+                            <span class="meter-tick t70">$70,000</span>
                         </div>
                         <dl class="meter-facts">
-                            <div><dt>New gifts</dt><dd id="meter-raised">$0</dd></div>
-                            <div><dt>Matched with</dt><dd id="meter-match">$0</dd></div>
-                            <div class="total"><dt>For Archer</dt><dd id="meter-total">$0</dd></div>
+                            <div><dt>Given</dt><dd id="meter-raised">$20,000</dd></div>
+                            <div><dt>Matched with</dt><dd id="meter-match">$20,000</dd></div>
+                            <div class="total"><dt>For Archer</dt><dd id="meter-total">$40,000</dd></div>
                         </dl>
                         <p class="meter-updated" id="meter-updated" hidden></p>
                     </div>
@@ -235,13 +241,13 @@
 
                 <div class="ye-how reveal">
                     <h2>How the Challenge Works</h2>
-                    <p>Two donors, who have asked to remain anonymous, each offered to match $50,000 in new gifts to Archer. Their challenges overlap, and so the worth of a gift depends on when it arrives.</p>
+                    <p>Two donors, who have asked to remain anonymous, each offered to match $50,000 in new gifts to Archer. Their challenges overlap, so the match a gift draws depends on when it arrives.</p>
                     <ul class="ye-steps">
                         <li><span class="x done">&#10003;</span><b>The first $20,000 is already met.</b> Partners have already given it, and the first donor has matched every dollar.</li>
                         <li><span class="x">3&times;</span><b>The next $30,000 is tripled.</b> Both donors match these gifts. A gift of $250 becomes $750. A new pledge of $100 a month, worth $1,200 over the year ahead, becomes $3,600.</li>
                         <li><span class="x">2&times;</span><b>The final $20,000 is doubled.</b> The second donor matches these gifts, so $250 becomes $500, and $100 a month becomes $2,400.</li>
                     </ul>
-                    <p>When the challenge is met, $100,000 in gifts will have drawn $100,000 in matching funds: $200,000 toward the opening of a classical Christian school in Englewood in August 2027.</p>
+                    <p>When the challenge is met, $70,000 in gifts will have drawn $100,000 in matching funds: $170,000 toward the opening of a classical Christian school in Englewood in August 2027.</p>
                     <p class="ye-fine"><strong>What counts.</strong> New gifts received by December 31, 2026, whether given online, by check, by Zelle, or through a donor-advised fund. Both donors match what is given or pledged for the year ahead, so a new monthly gift is matched on its full first year: $100 a month counts as $1,200. Monthly gifts already under way are not counted.</p>
                     <p style="margin-top: 20px;"><a href="../support/" class="default-link" style="text-decoration: underline;">Read why Archer, and why Englewood &rarr;</a></p>
                 </div>
@@ -315,13 +321,14 @@
     <script>
     /* Year-End Challenge meter.
        Source: Google Sheet "LGL Challenge", Sheet1. Row 1 holds headings, row 2 the figures:
-         A2 = new gifts counted toward the challenge (a number)
+         A2 = NEW gifts counted toward the challenge (a number; do not include the $20,000 already matched,
+              which the page adds itself as BASE)
          B2 = the date that number was last updated
        The sheet is read through Google's public gviz endpoint as JSONP (no sign-in, no CORS).
        If it does not answer, the data-raised / data-updated values on #meter stand. */
     (function () {
         var SHEET = '1TBMqz-wJT1uTPteNgcY5J-UNAfp5wKYREj0fJmXs7W0';
-        var GOAL = 50000, TRIPLE = 30000;
+        var BASE = 20000, GOAL = 50000, TRIPLE = 30000, FULL = BASE + GOAL;
         var CLOSES = Date.UTC(2027, 0, 1, 6, 0, 0); /* midnight ending December 31, Chicago */
         var el = function (id) { return document.getElementById(id); };
         var card = el('meter');
@@ -333,13 +340,14 @@
             raised = Math.max(0, Number(raised) || 0);
             var counted = Math.min(raised, GOAL);
             var match = Math.min(counted, TRIPLE) * 2 + Math.max(0, counted - TRIPLE);
-            el('meter-raised').textContent = money(raised);
+            match += BASE; /* the first $20,000 was matched dollar for dollar */
+            el('meter-raised').textContent = money(BASE + raised);
             el('meter-match').textContent = money(match);
-            el('meter-total').textContent = money(raised + match);
-            el('meter-bar').setAttribute('aria-valuenow', String(Math.round(counted)));
-            el('meter-bar').setAttribute('aria-valuetext', money(raised) + ' of ' + money(GOAL));
-            var pct = counted / GOAL * 100;
-            requestAnimationFrame(function () { el('meter-fill').style.width = (counted > 0 ? Math.max(pct, 2) : 0) + '%'; });
+            el('meter-total').textContent = money(BASE + raised + match);
+            el('meter-bar').setAttribute('aria-valuenow', String(Math.round(BASE + counted)));
+            el('meter-bar').setAttribute('aria-valuetext', money(BASE + raised) + ' of ' + money(FULL));
+            var pct = counted / FULL * 100;
+            requestAnimationFrame(function () { el('meter-fill').style.width = (counted > 0 ? Math.max(pct, 1.5) : 0) + '%'; });
             var status, sub;
             if (Date.now() >= CLOSES) {
                 status = 'The challenge closed on December 31. Thank you.';
@@ -353,7 +361,7 @@
             } else {
                 status = 'Right now, every new gift is tripled.';
                 sub = raised > 0 ? 'The triple match lasts for the next ' + money(TRIPLE - raised) + ' in new gifts.'
-                                 : 'The first $30,000 in new gifts is matched by both donors.';
+                                 : 'The next $30,000 in new gifts is matched by both donors.';
             }
             el('meter-status').textContent = status;
             el('meter-sub').textContent = sub;
