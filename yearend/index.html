@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Year-End Challenge | Archer Christian Academy</title>
+    <meta name="description" content="Two anonymous donors will match new gifts to Archer Christian Academy through December 31, 2026. Follow the progress and give toward the challenge.">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../styles.css">
+    <style>
+    /* Year-End Challenge page (temporary, December 2026). Page-only rules live here so the page
+       works when this one file is deployed. The meter reads two cells from a published Google
+       Sheet (see the script at the foot of the page) and falls back to the data-* values on #meter. */
+    .ye { background: var(--paper); padding: 56px 0 72px; }
+    .ye-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-areas: "meter form" "how form";
+        column-gap: 48px; row-gap: 32px;
+        align-items: start;
+    }
+    .ye-meter { grid-area: meter; }
+    .ye-how { grid-area: how; }
+    .ye-form { grid-area: form; }
+    .meter-card {
+        background: var(--white);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-soft);
+        border-top: 4px solid var(--archer-yellow);
+        padding: 34px 36px 30px;
+    }
+    .meter-status {
+        font-family: 'Poppins', sans-serif; font-weight: 700;
+        font-size: clamp(1.35rem, 2.6vw, 1.7rem); line-height: 1.25;
+        color: var(--dark-blue); margin: 0 0 6px;
+    }
+    .meter-sub { color: var(--muted); font-size: 0.98rem; margin: 0 0 30px; }
+    .meter-bar-wrap { position: relative; padding-top: 30px; padding-bottom: 30px; }
+    .meter-bar {
+        position: relative; height: 26px; border-radius: 13px; overflow: hidden;
+        background: linear-gradient(to right, #dfe9f6 0, #dfe9f6 60%, #efe9d6 60%, #efe9d6 100%);
+    }
+    .meter-fill {
+        position: absolute; left: 0; top: 0; bottom: 0; width: 0;
+        background: linear-gradient(to right, var(--archer-blue), var(--dark-blue));
+        border-radius: 13px; transition: width 1.2s cubic-bezier(.2,.7,.2,1);
+    }
+    .meter-mark { position: absolute; left: 60%; top: 22px; bottom: 22px; width: 2px; background: var(--dark-blue); }
+    .meter-zone {
+        position: absolute; top: 0; font-family: 'Poppins', sans-serif; font-weight: 600;
+        font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--archer-blue);
+    }
+    .meter-zone.z3 { left: 0; }
+    .meter-zone.z2 { left: 60%; padding-left: 8px; color: #8a7a3a; }
+    .meter-tick { position: absolute; bottom: 0; font-size: 0.8rem; color: var(--muted); font-family: 'Poppins', sans-serif; }
+    .meter-tick.t0 { left: 0; }
+    .meter-tick.t30 { left: 60%; transform: translateX(-50%); }
+    .meter-tick.t50 { right: 0; }
+    .meter-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 22px 0 0; }
+    .meter-facts div { background: var(--cream); border-radius: 8px; padding: 14px 12px; text-align: center; }
+    .meter-facts dt {
+        font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 0.68rem;
+        letter-spacing: 0.07em; text-transform: uppercase; color: var(--archer-blue); margin-bottom: 4px;
+    }
+    .meter-facts dd { margin: 0; font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 1.3rem; color: var(--dark-blue); }
+    .meter-facts .total { background: var(--dark-blue); }
+    .meter-facts .total dt { color: var(--archer-yellow); }
+    .meter-facts .total dd { color: var(--white); }
+    .meter-updated { margin: 16px 0 0; font-size: 0.82rem; color: var(--muted); text-align: center; }
+    .ye-how h2 { font-size: clamp(1.5rem, 2.6vw, 1.9rem); margin-bottom: 14px; }
+    .ye-how p { margin-bottom: 14px; }
+    .ye-steps { list-style: none; margin: 18px 0 20px; padding: 0; }
+    .ye-steps li { position: relative; padding: 0 0 14px 44px; line-height: 1.6; }
+    .ye-steps li b { font-family: 'Poppins', sans-serif; color: var(--dark-blue); }
+    .ye-steps .x {
+        position: absolute; left: 0; top: 0; width: 32px; height: 32px; border-radius: 50%;
+        background: var(--dark-blue); color: var(--archer-yellow);
+        font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 0.85rem;
+        display: flex; align-items: center; justify-content: center;
+    }
+    .ye-steps .x.done { background: var(--light-grey); color: var(--muted); }
+    .ye-fine { font-size: 0.88rem; color: var(--muted); }
+    .form-box.ye-box { padding: 28px 28px 24px; }
+    .form-box.ye-box h2 { font-size: 1.25rem; margin-bottom: 4px; }
+    .ye-box-note { font-size: 0.92rem; color: var(--muted); margin-bottom: 10px; }
+    .ye-note { margin-top: 18px; font-size: 0.88rem; color: var(--muted); text-align: center; line-height: 1.9; }
+    #N59ORbn5YqCDiz9p6ybxvQ-top { scroll-margin-top: 100px; }
+    @media (max-width: 900px) {
+        .ye-layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "meter" "form" "how"; }
+    }
+    @media (max-width: 600px) {
+        .ye { padding: 36px 0 56px; }
+        .meter-card { padding: 26px 20px 22px; }
+        .meter-facts { grid-template-columns: 1fr 1fr; }
+        .meter-facts .total { grid-column: 1 / -1; }
+        .form-box.ye-box { padding: 24px 16px 20px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .meter-fill { transition: none; } }
+    </style>
+
+    <link rel="icon" href="../images/archiconbk.svg" type="image/svg+xml" media="(prefers-color-scheme: light)">
+    <link rel="icon" href="../images/archiconwt.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)">
+    <link rel="icon" href="../images/favicon-64.png" type="image/png" sizes="64x64">
+    <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
+    <meta name="theme-color" content="#002058">
+    <link rel="canonical" href="https://archerchristian.org/yearend/">
+    <!-- Social sharing: this page has its own card -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Archer Christian Academy">
+    <meta property="og:title" content="Year-End Challenge: Every New Gift Multiplied">
+    <meta property="og:description" content="Two anonymous donors will match new gifts to Archer Christian Academy through December 31. See the progress and give.">
+    <meta property="og:url" content="https://archerchristian.org/yearend/">
+    <meta property="og:image" content="https://archerchristian.org/yearend/card.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Archer Christian Academy Year-End Challenge: every new gift multiplied through December 31">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://archerchristian.org/yearend/#webpage",
+      "url": "https://archerchristian.org/yearend/",
+      "name": "Year-End Challenge | Archer Christian Academy",
+      "description": "Two anonymous donors will match new gifts to Archer Christian Academy through December 31, 2026.",
+      "isPartOf": { "@id": "https://archerchristian.org/#website" },
+      "about": { "@id": "https://archerchristian.org/#organization" },
+      "inLanguage": "en-US",
+      "breadcrumb": { "@id": "https://archerchristian.org/yearend/#breadcrumb" }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://archerchristian.org/yearend/#breadcrumb",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://archerchristian.org/" },
+        { "@type": "ListItem", "position": 2, "name": "Give", "item": "https://archerchristian.org/partner/" },
+        { "@type": "ListItem", "position": 3, "name": "Year-End Challenge", "item": "https://archerchristian.org/yearend/" }
+      ]
+    }
+  ]
+}
+    </script>
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <div class="top-bar">
+        <span class="top-bar-text">Launching Fall 2027&nbsp;&mdash; Grades K&ndash;2</span><span class="top-bar-sep" aria-hidden="true"> &nbsp;|&nbsp; </span><a class="top-bar-cta" href="../contact/">Inquire Today</a>
+    </div>
+
+    <header>
+        <div class="nav-container">
+            <a href=".././" class="logo-lockup">
+                <img src="../images/ACA Archer Badge RGB Positive.png" alt="Archer Christian Academy badge" class="logo-badge" width="3142" height="3457">
+                <img src="../images/ACA LogoType RGB Positive.png" alt="Archer Christian Academy" class="logo-type" width="2787" height="854">
+            </a>
+            <nav id="site-nav">
+                <ul>
+                    <li><a href="../about/">About</a></li>
+                    <li><a href="../academics/">Academics</a></li>
+                    <li><a href="../admissions/">Admissions</a></li>
+                    <li><a href="../support/">Partners</a></li>
+                    <li><a href="../contact/">Contact</a></li>
+                    <li class="nav-apply-item"><a href="../apply/" class="nav-apply-link">Apply for K&ndash;2</a></li>
+                    <li><a href="../partner/" class="nav-give">Give</a></li>
+                </ul>
+            </nav>
+            <a href="../apply/" class="btn btn-yellow nav-apply">Apply for K&ndash;2</a>
+            <button class="nav-toggle" aria-label="Menu" aria-controls="site-nav">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </header>
+    <main id="main">
+
+    <section class="page-header">
+        <div class="container">
+            <span class="kicker">Year-End Challenge</span>
+            <h1>Your Gift, Multiplied</h1>
+            <p class="lead-text">Two anonymous donors have each pledged $50,000 to match new gifts to Archer through December 31. For a short while, their challenges overlap, and every new dollar becomes three.</p>
+        </div>
+    </section>
+
+    <section class="ye">
+        <div class="container">
+            <div class="ye-layout">
+
+                <div class="ye-meter">
+                    <!-- Fallback figures: used until the Google Sheet answers, and if it never does. -->
+                    <div class="meter-card" id="meter" data-raised="0" data-updated="">
+                        <p class="meter-status" id="meter-status">Right now, every new gift is tripled.</p>
+                        <p class="meter-sub" id="meter-sub">The first $30,000 in new gifts is matched by both donors.</p>
+                        <div class="meter-bar-wrap">
+                            <span class="meter-zone z3">Tripled</span>
+                            <span class="meter-zone z2">Doubled</span>
+                            <div class="meter-bar" role="progressbar" aria-label="New gifts toward the $50,000 challenge" aria-valuemin="0" aria-valuemax="50000" aria-valuenow="0" id="meter-bar">
+                                <div class="meter-fill" id="meter-fill"></div>
+                            </div>
+                            <span class="meter-mark" aria-hidden="true"></span>
+                            <span class="meter-tick t0">$0</span>
+                            <span class="meter-tick t30">$30,000</span>
+                            <span class="meter-tick t50">$50,000</span>
+                        </div>
+                        <dl class="meter-facts">
+                            <div><dt>New gifts</dt><dd id="meter-raised">$0</dd></div>
+                            <div><dt>Matched with</dt><dd id="meter-match">$0</dd></div>
+                            <div class="total"><dt>For Archer</dt><dd id="meter-total">$0</dd></div>
+                        </dl>
+                        <p class="meter-updated" id="meter-updated" hidden></p>
+                    </div>
+                </div>
+
+                <div class="ye-form" id="give">
+                    <div class="form-box ye-box">
+                        <h2>Give Toward the Challenge</h2>
+                        <p class="ye-box-note">A one-time gift toward the match. For a monthly pledge, use the link below the form.</p>
+                        <div class="lgl-embed">
+                            <script type="text/javascript" src="https://secure.lglforms.com/form_engine/s/N59ORbn5YqCDiz9p6ybxvQ.js"></script><noscript><a href="https://secure.lglforms.com/form_engine/s/N59ORbn5YqCDiz9p6ybxvQ">Make a year-end gift to Archer Christian Academy</a></noscript>
+                        </div>
+                        <p class="lgl-fallback">Processed securely by Little Green Light. Trouble seeing the form? <a href="https://secure.lglforms.com/form_engine/s/N59ORbn5YqCDiz9p6ybxvQ" target="_blank" rel="noopener" class="default-link">Open it in a new window.</a></p>
+                    </div>
+                    <p class="ye-note">
+                        <a href="../partner/" class="default-link">Begin a monthly gift instead: its whole first year is matched &rarr;</a>
+                        <br><a href="../partner/#ways" class="default-link">Give by check, Zelle, donor-advised fund, stock, or IRA &rarr;</a>
+                        <br>Gifts are tax-deductible to the extent allowed by law. Archer Christian Academy is a ministry of Urban Youth Outreach, a registered 501(c)(3) nonprofit (EIN 36-3382527).
+                    </p>
+                </div>
+
+                <div class="ye-how reveal">
+                    <h2>How the Challenge Works</h2>
+                    <p>Two donors, who have asked to remain anonymous, each offered to match $50,000 in new gifts to Archer. Their challenges overlap, and so the worth of a gift depends on when it arrives.</p>
+                    <ul class="ye-steps">
+                        <li><span class="x done">&#10003;</span><b>The first $20,000 is already met.</b> Partners have already given it, and the first donor has matched every dollar.</li>
+                        <li><span class="x">3&times;</span><b>The next $30,000 is tripled.</b> Both donors match these gifts. A gift of $250 becomes $750. A new pledge of $100 a month, worth $1,200 over the year ahead, becomes $3,600.</li>
+                        <li><span class="x">2&times;</span><b>The final $20,000 is doubled.</b> The second donor matches these gifts, so $250 becomes $500, and $100 a month becomes $2,400.</li>
+                    </ul>
+                    <p>When the challenge is met, $100,000 in gifts will have drawn $100,000 in matching funds: $200,000 toward the opening of a classical Christian school in Englewood in August 2027.</p>
+                    <p class="ye-fine"><strong>What counts.</strong> New gifts received by December 31, 2026, whether given online, by check, by Zelle, or through a donor-advised fund. Both donors match what is given or pledged for the year ahead, so a new monthly gift is matched on its full first year: $100 a month counts as $1,200. Monthly gifts already under way are not counted.</p>
+                    <p style="margin-top: 20px;"><a href="../support/" class="default-link" style="text-decoration: underline;">Read why Archer, and why Englewood &rarr;</a></p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    </main>
+    <!-- ======= FOOTER ======= -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <div style="margin-bottom: 15px;">
+                        <img src="../images/ACA Archer Badge RGB Negative.png" alt="Archer Christian Academy" style="height: 50px; width: auto; opacity: 0.85;" width="3142" height="3457" loading="lazy" decoding="async">
+                    </div>
+                    <p>672 West Marquette Road<br>Chicago, Illinois 60621</p>
+                    <p style="margin-top: 10px;"><a href="#contact" data-u="leinad" data-d="gro.naitsirhcrehcra" data-show>&#100;&#97;&#110;&#105;&#101;&#108;<!-- -->&#64;<!-- -->&#97;&#114;&#99;&#104;&#101;&#114;&#99;&#104;&#114;&#105;&#115;&#116;&#105;&#97;&#110;&#46;&#111;&#114;&#103;</a></p>
+                    <p><a href="#contact" data-n="4460935213" data-show>&#51;&#49;&#50;<!-- -->&#45;&#53;&#51;&#57;<!-- -->&#45;&#48;&#54;&#52;&#52;</a></p>
+                    <p class="footer-social" style="margin-top: 12px;"><a href="https://www.facebook.com/ArcherEnglewood/" rel="me noopener" target="_blank">Facebook</a> &middot; <a href="https://www.instagram.com/archerchristianacademy/" rel="me noopener" target="_blank">Instagram</a> &middot; <a href="https://www.linkedin.com/company/archerchristian" rel="me noopener" target="_blank">LinkedIn</a></p>
+                    <img src="../images/ACA Motto RGB White.svg" alt="sagitta vera" class="motto-img" title="True Arrow" width="1297" height="466" loading="lazy" decoding="async">
+                </div>
+                <div class="footer-col">
+                    <h4>Our School</h4>
+                    <ul>
+                        <li><a href="../about/">About</a></li>
+                        <li><a href="../about/letter/">A Letter from the Founder</a></li>
+                        <li><a href="../our-words/">Our Nine Words</a></li>
+                        <li><a href="../careers/">Teach at Archer</a></li>
+                        <li><a href="../contact/">Contact Us</a></li>
+                        <li><a href="../newsletters/">Newsletter</a></li>
+                        <li><a href="../prospectus.pdf">Prospectus (PDF)</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>For Families</h4>
+                    <ul>
+                        <li><a href="../academics/">Academics</a></li>
+                        <li><a href="../admissions/">Admissions</a></li>
+                        <li><a href="../apply/">Apply for K&ndash;2</a></li>
+                        <li><a href="../why-englewood/">Why Englewood</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <div class="footer-cta">
+                        <h4>Support the Mission</h4>
+                        <p>Help us make an elite classical Christian education accessible to Englewood.</p>
+                        <a href="../partner/" class="btn btn-yellow" style="padding: 12px 24px;">Give</a>
+                        <p class="footer-ein">Urban Youth Outreach, DBA Archer Christian Academy<br>501(c)(3) &middot; EIN 36-3382527</p>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-copyright">
+                &copy; 2026 Archer Christian Academy. All Rights Reserved. | <a href="../policy/">Non-Discriminatory Policy</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(el => observer.observe(el));
+    window.addEventListener('scroll', () => { document.querySelector('header').classList.toggle('scrolled', window.scrollY > 50); });
+    const navToggle = document.querySelector('.nav-toggle');
+    navToggle.addEventListener('click', () => document.body.classList.toggle('nav-open'));
+    document.querySelectorAll('#site-nav a').forEach(a => a.addEventListener('click', () => document.body.classList.remove('nav-open')));
+    </script>
+
+    <script>
+    /* Year-End Challenge meter.
+       Source: Google Sheet "LGL Challenge", Sheet1. Row 1 holds headings, row 2 the figures:
+         A2 = new gifts counted toward the challenge (a number)
+         B2 = the date that number was last updated
+       The sheet is read through Google's public gviz endpoint as JSONP (no sign-in, no CORS).
+       If it does not answer, the data-raised / data-updated values on #meter stand. */
+    (function () {
+        var SHEET = '1TBMqz-wJT1uTPteNgcY5J-UNAfp5wKYREj0fJmXs7W0';
+        var GOAL = 50000, TRIPLE = 30000;
+        var CLOSES = Date.UTC(2027, 0, 1, 6, 0, 0); /* midnight ending December 31, Chicago */
+        var el = function (id) { return document.getElementById(id); };
+        var card = el('meter');
+        if (!card) return;
+        var money = function (n) { return '$' + Math.round(n).toLocaleString('en-US'); };
+        var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+        function render(raised, updated) {
+            raised = Math.max(0, Number(raised) || 0);
+            var counted = Math.min(raised, GOAL);
+            var match = Math.min(counted, TRIPLE) * 2 + Math.max(0, counted - TRIPLE);
+            el('meter-raised').textContent = money(raised);
+            el('meter-match').textContent = money(match);
+            el('meter-total').textContent = money(raised + match);
+            el('meter-bar').setAttribute('aria-valuenow', String(Math.round(counted)));
+            el('meter-bar').setAttribute('aria-valuetext', money(raised) + ' of ' + money(GOAL));
+            var pct = counted / GOAL * 100;
+            requestAnimationFrame(function () { el('meter-fill').style.width = (counted > 0 ? Math.max(pct, 2) : 0) + '%'; });
+            var status, sub;
+            if (Date.now() >= CLOSES) {
+                status = 'The challenge closed on December 31. Thank you.';
+                sub = 'Gifts given now still build the school, and are received with gratitude.';
+            } else if (raised >= GOAL) {
+                status = 'The challenge is met. Thank you.';
+                sub = 'Both matches are fully claimed. Gifts given now still build the school.';
+            } else if (raised >= TRIPLE) {
+                status = 'Right now, every new gift is doubled.';
+                sub = money(GOAL - raised) + ' more will complete the challenge.';
+            } else {
+                status = 'Right now, every new gift is tripled.';
+                sub = raised > 0 ? 'The triple match lasts for the next ' + money(TRIPLE - raised) + ' in new gifts.'
+                                 : 'The first $30,000 in new gifts is matched by both donors.';
+            }
+            el('meter-status').textContent = status;
+            el('meter-sub').textContent = sub;
+            var u = el('meter-updated');
+            if (updated) { u.textContent = 'Updated ' + updated; u.hidden = false; } else { u.hidden = true; }
+        }
+
+        function cellNumber(c) {
+            if (!c || c.v == null) return null;
+            if (typeof c.v === 'number') return c.v;
+            var n = parseFloat(String(c.v).replace(/[^0-9.\-]/g, ''));
+            return isNaN(n) ? null : n;
+        }
+        function cellDate(c) {
+            if (!c || c.v == null) return '';
+            var m = String(c.v).match(/^Date\((\d+),(\d+),(\d+)/);
+            if (m) return MONTHS[+m[2]] + ' ' + (+m[3]) + ', ' + m[1];
+            return String(c.f || c.v);
+        }
+
+        render(card.getAttribute('data-raised'), card.getAttribute('data-updated'));
+
+        window.acaChallenge = function (resp) {
+            try {
+                var rows = resp && resp.table && resp.table.rows;
+                if (!rows || !rows.length) return;
+                var c = rows[rows.length - 1].c || [];
+                var n = cellNumber(c[0]);
+                if (n == null) return;
+                render(n, cellDate(c[1]));
+            } catch (e) { /* keep the fallback */ }
+        };
+        var s = document.createElement('script');
+        s.src = 'https://docs.google.com/spreadsheets/d/' + SHEET + '/gviz/tq?sheet=Sheet1&range=A1:B2&headers=1&tqx=out:json;responseHandler:acaChallenge&_=' + Math.floor(Date.now() / 600000);
+        s.async = true;
+        document.body.appendChild(s);
+    })();
+    </script>
+
+    <script src="../site.js" defer></script>
+</body>
+</html>
