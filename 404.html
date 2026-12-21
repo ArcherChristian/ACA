@@ -3,6 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+    /* Addresses that have moved. GitHub Pages cannot redirect, but it shows this page for any address it
+       cannot find, so old addresses are sent on from here instead of each keeping a folder of its own.
+       Newsletter issues moved from /newsletters/<issue>-2026/ to /newsletters/2026/<issue>/ in December 2026;
+       /newsletter/ (singular) was the first home of the Spring 2026 issue. */
+    (function () {
+        var moved = {
+            '/newsletter': '/newsletters/2026/spring/',
+            '/newsletters/spring-2026.html': '/newsletters/2026/spring/',
+            '/newsletters/spring-2026': '/newsletters/2026/spring/',
+            '/newsletters/summer-2026': '/newsletters/2026/summer/',
+            '/newsletters/september-2026': '/newsletters/2026/september/',
+            '/newsletters/october-2026': '/newsletters/2026/october/',
+            '/newsletters/november-2026': '/newsletters/2026/november/',
+            '/newsletters/gt2026': '/newsletters/2026/thanksgiving/'
+        };
+        var path = location.pathname.toLowerCase().replace(/\/index\.html$/, '').replace(/\/+$/, '');
+        var to = moved[path] || (/^\/newsletters\/20\d\d$/.test(path) ? '/newsletters/' : '');
+        if (to) location.replace(to + location.search + location.hash);
+    })();
+    </script>
     <title>Page Not Found | Archer Christian Academy</title>
     <meta name="description" content="That page could not be found. Return to Archer Christian Academy.">
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">

@@ -52,35 +52,55 @@
       "hasPart": [
         {
           "@type": "Article",
-          "url": "https://archerchristian.org/newsletters/november-2026/",
+          "url": "https://archerchristian.org/newsletters/2026/christmas/",
+          "headline": "The Great Red Dragon of Christmas",
+          "publisher": { "@id": "https://archerchristian.org/#organization" }
+        },
+        {
+          "@type": "Article",
+          "url": "https://archerchristian.org/newsletters/2026/december/",
+          "headline": "Every Gift Doubled",
+          "datePublished": "2026-12-01",
+          "publisher": { "@id": "https://archerchristian.org/#organization" }
+        },
+        {
+          "@type": "Article",
+          "url": "https://archerchristian.org/newsletters/2026/thanksgiving/",
+          "headline": "A New Thing",
+          "datePublished": "2026-11-24",
+          "publisher": { "@id": "https://archerchristian.org/#organization" }
+        },
+        {
+          "@type": "Article",
+          "url": "https://archerchristian.org/newsletters/2026/november/",
           "headline": "Englewood's Mornings",
           "datePublished": "2026-11-05",
           "publisher": { "@id": "https://archerchristian.org/#organization" }
         },
         {
           "@type": "Article",
-          "url": "https://archerchristian.org/newsletters/october-2026/",
+          "url": "https://archerchristian.org/newsletters/2026/october/",
           "headline": "The Most Powerful Weapon",
           "datePublished": "2026-10-02",
           "publisher": { "@id": "https://archerchristian.org/#organization" }
         },
         {
           "@type": "Article",
-          "url": "https://archerchristian.org/newsletters/september-2026/",
+          "url": "https://archerchristian.org/newsletters/2026/september/",
           "headline": "Happy First Day!",
           "datePublished": "2026-09-10",
           "publisher": { "@id": "https://archerchristian.org/#organization" }
         },
         {
           "@type": "Article",
-          "url": "https://archerchristian.org/newsletters/summer-2026/",
+          "url": "https://archerchristian.org/newsletters/2026/summer/",
           "headline": "A Year of God's Faithfulness in Englewood",
           "datePublished": "2026-08-04",
           "publisher": { "@id": "https://archerchristian.org/#organization" }
         },
         {
           "@type": "Article",
-          "url": "https://archerchristian.org/newsletters/spring-2026/",
+          "url": "https://archerchristian.org/newsletters/2026/spring/",
           "headline": "The Bow Is Being Drawn",
           "datePublished": "2026-04-14",
           "publisher": { "@id": "https://archerchristian.org/#organization" }
@@ -121,7 +141,7 @@
         row-gap: 56px;
         align-items: start;
     }
-    .news-latest { grid-area: latest; }
+    .news-latest { grid-area: latest; display: grid; gap: 20px; }
     .news-subscribe { grid-area: form; }
     .news-issues { grid-area: issues; }
 
@@ -141,6 +161,12 @@
     .latest-body h2 { font-size: 1.7rem; margin-bottom: 10px; }
     .latest-body p { color: var(--muted); }
     .latest-body .read-more-link { margin-top: 18px; display: inline-block; }
+    /* An issue written into the page before it is sent stays out of sight until the script at the foot of the
+       page shows it. A campaign the page was never told about gets a plain card (no photograph, no summary). */
+    .latest-card[hidden], .issue-list li[hidden] { display: none; }
+    .latest-card.is-earlier .latest-tag { display: none; }
+    .latest-auto .latest-body { padding: 24px 32px 26px; }
+    .latest-auto .latest-body h2 { font-size: 1.35rem; margin-bottom: 0; }
 
     .news-subscribe .form-box { padding: 32px 28px 28px; }
     .news-subscribe h3 { margin-bottom: 8px; }
@@ -174,6 +200,8 @@
     @media (max-width: 600px) {
         .latest-body { padding: 22px 20px 26px; }
         .latest-body h2 { font-size: 1.4rem; }
+        .latest-auto .latest-body { padding: 20px 20px 22px; }
+        .latest-auto .latest-body h2 { font-size: 1.2rem; }
         .news-subscribe .form-box { padding: 26px 16px 22px; }   /* give the embedded form more room on phones */
         .issue-list li { grid-template-columns: 1fr; gap: 2px; padding: 16px 18px; }
         .issue-sum { grid-column: 1; margin-top: 4px; }
@@ -223,15 +251,26 @@
     <section class="news">
         <div class="container news-layout">
 
-            <!-- ======= LATEST ISSUE ======= -->
+            <!-- ======= LATEST ISSUE =======
+                 One card for each issue that has a photograph; the page shows the card of the newest issue in the
+                 Past Issues list. A card marked hidden belongs to an issue that has not been sent yet. -->
             <div class="news-latest" id="latest">
-                <a href="november-2026/" class="latest-card">
-                    <img src="november-2026/daniel-speaking.jpg" alt="Daniel Bair in a plaid jacket and hat speaking at a microphone and lectern, with guests listening at a round table in the foreground beside a centerpiece of greenery and fletched arrows." width="1600" height="1000" loading="eager" decoding="async">
+                <a href="2026/christmas/" class="latest-card" id="card-christmas-2026" hidden>
+                    <img src="2026/christmas/nativity-dragon.jpg" alt="A ceramic nativity on a wooden shelf: Mary, Joseph, and the manger in a cave-shaped stable with a star at its peak. A red dragon crouches beside it, its head turned toward the manger." width="1440" height="720" style="aspect-ratio: 1440 / 720;" loading="lazy" decoding="async">
                     <div class="latest-body">
-                        <span class="kicker">Latest &bull; November 2026</span>
-                        <h2>Englewood&rsquo;s Mornings</h2>
-                        <p>The short version of our Vision Breakfast in Carol Stream: Russ Gregg of Hope Academy on seeing every child as an image bearer, a Thursday afternoon at the ministry when the doorbell rings and rings, Ray&rsquo;s story, and the $150,000 still to raise before the first bell rings on August 23, 2027.</p>
-                        <span class="read-more-link">Read the November update &rarr;</span>
+                        <span class="kicker"><span><span class="latest-tag">Latest &bull; </span>Christmas 2026</span></span>
+                        <h2>The Great Red Dragon of Christmas</h2>
+                        <p>A nativity with a peculiar party: a red dragon. A Christmas letter from Revelation&nbsp;12 about the night the dragon went hungry, and why we want the children of Englewood to know that child.</p>
+                        <span class="read-more-link">Read the Christmas letter &rarr;</span>
+                    </div>
+                </a>
+                <a href="2026/december/" class="latest-card" id="card-december-2026">
+                    <img src="2026/december/bibleclub.jpg" alt="A room full of kids at the after-school club, gathered around a folding table and on the couches with Bibles in their hands." width="1600" height="900" style="aspect-ratio: 1600 / 900;" loading="eager" decoding="async">
+                    <div class="latest-body">
+                        <span class="kicker"><span><span class="latest-tag">Latest &bull; </span>December 2026</span></span>
+                        <h2>Every Gift Doubled</h2>
+                        <p>Giving Tuesday and a word for Advent: a family&rsquo;s $50,000 challenge to double every gift, a door that may be opening for a location, and a Latin postscript on what <em>adventus</em> meant to Rome before the church gave the word to a King.</p>
+                        <span class="read-more-link">Read the December update &rarr;</span>
                     </div>
                 </a>
             </div>
@@ -251,26 +290,48 @@
             <!-- ======= PAST ISSUES ======= -->
             <div class="news-issues" id="issues">
                 <h2>Past Issues</h2>
-                <p class="issues-intro">Archer&rsquo;s own updates, and the letters from Englewood Family Outreach that carried the news of the school before it had a name. The oldest are hosted on Mailchimp and open in a new window.</p>
-                <ol class="issue-list">
-                    <li>
+                <p class="issues-intro">Archer&rsquo;s own updates, and the letters from Englewood Family Outreach that carried the news of the school before it had a name. Those hosted on Mailchimp open in a new window.</p>
+                <!-- New emails are added to the top of this list by the script at the foot of the page. To keep one
+                     off the page for good, put its subject line in data-skip (several are separated by |). -->
+                <ol class="issue-list" data-skip="">
+                    <li id="issue-christmas-2026" data-card="card-christmas-2026" data-mc="The Great Red Dragon of Christmas" data-await data-reveal="2026-12-25" hidden>
+                        <span class="issue-date">Christmas 2026</span>
+                        <span class="issue-title"><a href="2026/christmas/">The Great Red Dragon of Christmas</a></span>
+                        <span class="issue-sum">A Christmas letter from Revelation&nbsp;12: the dragon at the manger, the baby who cried, and the children of Englewood.</span>
+                    </li>
+                    <li data-sent="2026-12-06" data-mc="A second $50,000 match">
+                        <span class="issue-date">December 2026</span>
+                        <span class="issue-title"><a href="https://mailchi.mp/a3e167e10d48/a-second-50000-match-13926593" target="_blank" rel="noopener">A Second $50,000 Match</a></span>
+                        <span class="issue-sum">A year-end letter on twenty-five years in Englewood, D.L. Moody and the children of Chicago, and a second family&rsquo;s $50,000 challenge.</span>
+                    </li>
+                    <li id="issue-december-2026" data-card="card-december-2026" data-sent="2026-12-01" data-mc="A $50,000 match for Archer this Giving Tuesday">
+                        <span class="issue-date">December 2026</span>
+                        <span class="issue-title"><a href="2026/december/">Every Gift Doubled</a></span>
+                        <span class="issue-sum">Giving Tuesday and a word for Advent: a $50,000 challenge, a door that may be opening for a location, and a Latin postscript on the arrival of a King.</span>
+                    </li>
+                    <li data-sent="2026-11-24" data-mc="Happy Thanksgiving from Englewood">
                         <span class="issue-date">November 2026</span>
-                        <span class="issue-title"><a href="november-2026/">Englewood&rsquo;s Mornings</a></span>
+                        <span class="issue-title"><a href="2026/thanksgiving/">A New Thing</a></span>
+                        <span class="issue-sum">A Thanksgiving thank-you from the table at the after-school club: $250,000 of the $400,000 committed, and an invitation to help start something on Giving Tuesday.</span>
+                    </li>
+                    <li data-sent="2026-11-05" data-mc="Celebrating God's Work in Englewood and in Carol Stream|What your Thursday morning did">
+                        <span class="issue-date">November 2026</span>
+                        <span class="issue-title"><a href="2026/november/">Englewood&rsquo;s Mornings</a></span>
                         <span class="issue-sum">The short version of our Vision Breakfast in Carol Stream, Ray&rsquo;s story, and what comes next on Giving Tuesday.</span>
                     </li>
                     <li>
                         <span class="issue-date">October 2026</span>
-                        <span class="issue-title"><a href="october-2026/">The Most Powerful Weapon</a></span>
+                        <span class="issue-title"><a href="2026/october/">The Most Powerful Weapon</a></span>
                         <span class="issue-sum">A look inside an abandoned Englewood school, and why we press on.</span>
                     </li>
                     <li>
                         <span class="issue-date">September 2026</span>
-                        <span class="issue-title"><a href="september-2026/">Happy First Day!</a></span>
+                        <span class="issue-title"><a href="2026/september/">Happy First Day!</a></span>
                         <span class="issue-sum">Another school year is underway in Englewood, and the 365-day countdown to the first day of Archer has begun.</span>
                     </li>
                     <li>
                         <span class="issue-date">Summer 2026</span>
-                        <span class="issue-title"><a href="summer-2026/">A Year of God&rsquo;s Faithfulness in Englewood</a></span>
+                        <span class="issue-title"><a href="2026/summer/">A Year of God&rsquo;s Faithfulness in Englewood</a></span>
                         <span class="issue-sum">Our fiscal year-end update: stories from the after-school program, and an introduction to Michelle Kelley, Archer&rsquo;s first Director of Operations.</span>
                     </li>
                     <li>
@@ -280,7 +341,7 @@
                     </li>
                     <li>
                         <span class="issue-date">Spring 2026</span>
-                        <span class="issue-title"><a href="spring-2026/">The Bow Is Being Drawn</a></span>
+                        <span class="issue-title"><a href="2026/spring/">The Bow Is Being Drawn</a></span>
                         <span class="issue-sum">Archer Christian Academy launches Fall 2027, and the arrow is almost ready to fly.</span>
                     </li>
                     <li>
@@ -374,6 +435,124 @@
     const navToggle = document.querySelector('.nav-toggle');
     navToggle.addEventListener('click', () => document.body.classList.toggle('nav-open'));
     document.querySelectorAll('#site-nav a').forEach(a => a.addEventListener('click', () => document.body.classList.remove('nav-open')));
+    </script>
+
+    <script>
+    /* Keeps this page current without anyone editing it.
+       A workflow in the site's GitHub repository (.github/workflows/newsletter-feed.yml) copies the list of
+       campaigns sent from Mailchimp into newsletters/feed.json about once an hour. This script reads that list and
+         1. shows an issue that was written into this page ahead of time (data-await) once Mailchimp reports it sent;
+         2. lists any campaign sent after the newest issue written into this page, linked to Mailchimp's copy.
+       An issue is matched to its campaign by the email's subject line (data-mc; several subjects are separated by |).
+       data-sent is the day the issue first went out. data-reveal is the day a waiting issue appears even if the
+       list cannot be read. A subject named in the list's data-skip is never listed. When the list cannot be read
+       at all, the page stays exactly as it is written. */
+    (function () {
+        var FEEDS = ['https://raw.githubusercontent.com/ArcherChristian/ACA/main/newsletters/feed.json', 'feed.json'];
+        var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        var list = document.querySelector('.issue-list');
+        var box = document.getElementById('latest');
+        if (!list || !box) return;
+
+        function norm(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').replace(/^ | $/g, ''); }
+        function same(a, b) { return a === b || (a.length > 11 && b.length > 11 && (a.indexOf(b) > -1 || b.indexOf(a) > -1)); }
+        function monthOf(day) { return MONTHS[+day.slice(5, 7) - 1] + ' ' + day.slice(0, 4); }
+        function make(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; }
+        function link(c) { var a = make('a', '', c.title); a.href = c.url; a.target = '_blank'; a.rel = 'noopener'; return a; }
+
+        // What this page already knows: the subjects its issues went out under, and the newest send among them.
+        var claims = [], cutoff = '';
+        var skip = (list.getAttribute('data-skip') || '').split('|').map(norm).filter(Boolean);
+        [].forEach.call(list.children, function (li) {
+            (li.getAttribute('data-mc') || '').split('|').forEach(function (s) { if (norm(s)) claims.push({ key: norm(s), li: li }); });
+            var day = li.getAttribute('data-sent') || '';
+            if (day > cutoff) cutoff = day;
+        });
+
+        function reveal(li, at) { li.hidden = false; li.removeAttribute('data-await'); if (at) li.setAttribute('data-sent', at); }
+
+        function autoItem(c) {
+            var li = make('li'), title = make('span', 'issue-title');
+            title.appendChild(link(c));
+            li.appendChild(make('span', 'issue-date', monthOf(c.sent)));
+            li.appendChild(title);
+            return li;
+        }
+
+        function autoCard(c) {
+            var a = link(c), body = make('div', 'latest-body');
+            a.textContent = '';
+            a.className = 'latest-card latest-auto';
+            body.appendChild(make('span', 'kicker', 'Latest \u2022 ' + monthOf(c.sent)));
+            body.appendChild(make('h2', '', c.title));
+            body.appendChild(make('span', 'read-more-link', 'Read this update \u2192'));
+            a.appendChild(body);
+            return a;
+        }
+
+        // The lead card is the card of the newest listed issue that has one. A campaign newer than that issue,
+        // one this page was never told about, gets a plain card of its own above it.
+        function lead(fresh) {
+            var featured = null, featuredAt = '';
+            [].some.call(list.children, function (li) {
+                if (li.hidden || !li.getAttribute('data-card')) return false;
+                featured = document.getElementById(li.getAttribute('data-card'));
+                featuredAt = li.getAttribute('data-sent') || '9';   // shown for its date, send time unknown: treat as newest
+                return !!featured;
+            });
+            [].forEach.call(box.querySelectorAll('.latest-card'), function (card) {
+                if (card.className.indexOf('latest-auto') > -1) box.removeChild(card);
+                else if (featured) card.hidden = card !== featured;
+            });
+            var newest = fresh && fresh[0];
+            var ahead = !!(newest && newest.at > featuredAt);
+            if (featured) featured.classList.toggle('is-earlier', ahead);
+            if (ahead) box.insertBefore(autoCard(newest), box.firstChild);
+        }
+
+        function apply(feed) {
+            var seen = {}, order = [], fresh = [], top = [];
+            feed.campaigns.forEach(function (c) {
+                if (!c || typeof c.title !== 'string' || !/^\d{4}-\d\d-\d\d$/.test(c.sent)) return;
+                if (!/^https:\/\/(mailchi\.mp|[a-z0-9]+\.campaign-archive\.com|eepurl\.com)\//.test(c.url)) return;
+                var key = norm(c.title), at = String(c.at || c.sent);
+                if (!key) return;
+                if (!seen[key]) { seen[key] = { title: c.title, sent: c.sent, at: at, url: c.url }; order.push(key); }
+                else if (at < seen[key].at) { seen[key] = { title: c.title, sent: c.sent, at: at, url: c.url }; }   // a resend: keep the first send
+            });
+            order.forEach(function (key) {
+                var c = seen[key], owner = null;
+                if (skip.some(function (s) { return same(s, key); })) return;
+                claims.forEach(function (k) { if (!owner && same(k.key, key)) owner = k.li; });
+                if (owner) {
+                    if (!owner.getAttribute('data-sent')) { reveal(owner, c.at); top.push({ at: c.at, node: owner }); }
+                } else if (cutoff && c.sent > cutoff) {
+                    fresh.push(c);
+                    top.push({ at: c.at, node: autoItem(c) });
+                }
+            });
+            top.sort(function (a, b) { return a.at < b.at ? -1 : a.at > b.at ? 1 : 0; });
+            top.forEach(function (t) { list.insertBefore(t.node, list.firstChild); });   // newest ends on top
+            fresh.sort(function (a, b) { return a.at < b.at ? 1 : a.at > b.at ? -1 : 0; });
+            lead(fresh);
+        }
+
+        // A waiting issue appears on its data-reveal day whether or not the list can be read.
+        var now = new Date();
+        var today = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2);
+        [].forEach.call(list.querySelectorAll('li[data-await][data-reveal]'), function (li) {
+            if (today >= li.getAttribute('data-reveal')) reveal(li);
+        });
+        lead(null);
+
+        (function load(i) {
+            if (i >= FEEDS.length || !window.fetch) return;
+            fetch(FEEDS[i])
+                .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+                .then(function (feed) { if (!feed || !feed.campaigns || !feed.campaigns.forEach) throw 0; return feed; })
+                .then(function (feed) { try { apply(feed); } catch (e) {} }, function () { load(i + 1); });
+        })(0);
+    })();
     </script>
 
     <script src="../site.js" defer></script>
