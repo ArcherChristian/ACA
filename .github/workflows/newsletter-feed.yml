@@ -13,7 +13,7 @@ name: Newsletter list
 
 on:
   schedule:
-    - cron: '23 * * * *'    # every hour, at 23 minutes past
+    - cron: '13 * * * *'    # every hour, at 13 minutes past
   workflow_dispatch:
 
 permissions:
