@@ -1,0 +1,145 @@
+# Newsletter list
+#
+# Mailchimp publishes a feed of the campaigns sent to the Archer mailing list. About once an
+# hour this workflow reads that feed and saves the list (subject, date, link) as
+# newsletters/feed.json. The page at archerchristian.org/newsletters/ reads that file, which
+# is how a new email appears there without anyone editing the site.
+#
+# It writes newsletters/feed.json and nothing else, and only when the list has changed.
+# To run it by hand: Actions > Newsletter list > Run workflow.
+# To stop it: Actions > Newsletter list > the "..." menu > Disable workflow.
+
+name: Newsletter list
+
+on:
+  schedule:
+    - cron: '23 * * * *'    # every hour, at 23 minutes past
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: newsletter-list
+
+jobs:
+  update:
+    name: Copy the campaign list from Mailchimp
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read the feed and save newsletters/feed.json if the list changed
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          FEED_URL: 'https://us10.campaign-archive.com/feed?u=fe26618b0f436d02dabd8e956&id=09eba12d0f'
+        run: |
+          python3 - <<'PY'
+          import base64, json, os, sys, urllib.error, urllib.request
+          import xml.etree.ElementTree as ET
+          from datetime import timedelta, timezone
+          from email.utils import parsedate_to_datetime
+
+          FEED = os.environ['FEED_URL']
+          API = '%s/repos/%s/contents/newsletters/feed.json' % (
+              os.environ.get('GITHUB_API_URL', 'https://api.github.com'), os.environ['GITHUB_REPOSITORY'])
+          KEEP = 60   # campaigns remembered after they have dropped out of Mailchimp's feed
+
+
+          def call(url, data=None, method='GET'):
+              headers = {'User-Agent': 'archerchristian.org newsletter list (+https://archerchristian.org/newsletters/)'}
+              if url.startswith(API):   # the token goes to GitHub only, never to Mailchimp
+                  headers.update({'Authorization': 'Bearer ' + os.environ['GITHUB_TOKEN'],
+                                  'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'})
+              body = json.dumps(data).encode() if data is not None else None
+              with urllib.request.urlopen(urllib.request.Request(url, data=body, headers=headers, method=method), timeout=60) as r:
+                  return r.read()
+
+
+          def later(why):
+              # A passing problem (Mailchimp or GitHub unreachable for an hour) is not worth a failure notice:
+              # nothing is changed and the next run tries again.
+              print('::warning::%s Nothing was changed; the next run will try again.' % why)
+              sys.exit(0)
+
+
+          def chicago_day(when):
+              try:
+                  from zoneinfo import ZoneInfo
+                  return when.astimezone(ZoneInfo('America/Chicago')).strftime('%Y-%m-%d')
+              except Exception:   # no time zone data on the runner: Central Standard Time is close enough
+                  return when.astimezone(timezone(timedelta(hours=-6))).strftime('%Y-%m-%d')
+
+
+          # 1. What Mailchimp says has been sent (its feed carries the ten most recent campaigns).
+          try:
+              items = list(ET.fromstring(call(FEED)).iter('item'))
+          except Exception as problem:
+              later('Could not read the Mailchimp feed (%s).' % problem)
+          sent = []
+          for item in items:
+              try:
+                  title = (item.findtext('title') or '').strip()
+                  url = (item.findtext('link') or '').strip()
+                  when = parsedate_to_datetime(item.findtext('pubDate') or '')
+                  if title and url.startswith('https://') and when.tzinfo is not None:
+                      sent.append({'title': title, 'sent': chicago_day(when),
+                                   'at': when.astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'url': url})
+              except Exception:
+                  continue   # an entry without a usable date is skipped
+          if not sent:
+              later('The Mailchimp feed listed no campaigns.')
+
+          # 2. What the site has now.
+          sha, before = None, {}
+          try:
+              current = json.loads(call(API))
+              sha = current['sha']
+          except urllib.error.HTTPError as problem:
+              if problem.code >= 500:
+                  later('GitHub answered %d when asked for newsletters/feed.json.' % problem.code)
+              if problem.code != 404:   # 404: the file does not exist yet, so this run creates it
+                  raise
+          except (urllib.error.URLError, ValueError, KeyError) as problem:
+              later('Could not read newsletters/feed.json from GitHub (%s).' % problem)
+          if sha:
+              try:
+                  before = json.loads(base64.b64decode(current['content']).decode('utf-8'))
+              except Exception:
+                  before = {}   # a damaged file is replaced with a good one below
+          remembered = before.get('campaigns') if isinstance(before, dict) else None
+          if not isinstance(remembered, list):
+              remembered = []
+
+          # 3. The new list: everything in the feed, then older campaigns the feed no longer carries.
+          #    A campaign that is missing from the feed although it is newer than the feed's oldest entry
+          #    was deleted in Mailchimp, so it is dropped here too.
+          oldest = min(c['at'] for c in sent)
+          urls = {c['url'] for c in sent}
+          older = [c for c in remembered
+                   if isinstance(c, dict) and str(c.get('at', '')) < oldest and c.get('url') not in urls]
+          campaigns = sorted(sent + older, key=lambda c: str(c.get('at', '')), reverse=True)[:KEEP]
+          newest = '"%s" (%s)' % (campaigns[0]['title'], campaigns[0]['sent'])
+
+          if campaigns == remembered:
+              print('No change: %d campaigns, the newest %s.' % (len(campaigns), newest))
+              sys.exit(0)
+
+          text = json.dumps({
+              'about': 'Campaigns sent from Mailchimp, newest first. Written by .github/workflows/newsletter-feed.yml '
+                       'and read by the /newsletters/ page. Not edited by hand.',
+              'campaigns': campaigns,
+          }, indent=2, ensure_ascii=False) + '\n'
+          request = {'message': 'Newsletter list: ' + newest,
+                     'content': base64.b64encode(text.encode('utf-8')).decode('ascii')}
+          if sha:
+              request['sha'] = sha
+          try:
+              call(API, request, 'PUT')
+          except urllib.error.HTTPError as problem:
+              if problem.code == 409 or problem.code >= 500:   # the file changed meanwhile, or GitHub is having a moment
+                  later('GitHub answered %d when saving newsletters/feed.json.' % problem.code)
+              raise   # anything else (a permissions problem, for one) should be seen: the run fails
+          except urllib.error.URLError as problem:
+              later('Could not reach GitHub to save newsletters/feed.json (%s).' % problem)
+          print('Saved newsletters/feed.json: %d campaigns, the newest %s.' % (len(campaigns), newest))
+          PY
