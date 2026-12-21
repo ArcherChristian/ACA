@@ -1,0 +1,65 @@
+{
+  "about": "Campaigns sent from Mailchimp, newest first. Written by .github/workflows/newsletter-feed.yml and read by the /newsletters/ page. Not edited by hand.",
+  "campaigns": [
+    {
+      "title": "A second $50,000 match",
+      "sent": "2026-12-06",
+      "at": "2026-12-06T22:20:03Z",
+      "url": "https://mailchi.mp/c6f1ce59dd91/a-second-50000-match"
+    },
+    {
+      "title": "A second $50,000 match",
+      "sent": "2026-12-06",
+      "at": "2026-12-06T22:19:42Z",
+      "url": "https://mailchi.mp/a3e167e10d48/a-second-50000-match-13926593"
+    },
+    {
+      "title": "A $50,000 match for Archer this Giving Tuesday",
+      "sent": "2026-12-06",
+      "at": "2026-12-06T22:12:32Z",
+      "url": "https://mailchi.mp/715728720ff4/a-50000-match-for-archer-this-giving-tuesday-13926592"
+    },
+    {
+      "title": "A $50,000 match for Archer this Giving Tuesday",
+      "sent": "2026-12-01",
+      "at": "2026-12-01T11:30:00Z",
+      "url": "https://mailchi.mp/b24c7be1be12/a-50000-match-for-archer-this-giving-tuesday"
+    },
+    {
+      "title": "Happy Thanksgiving from Englewood! 🦃",
+      "sent": "2026-11-24",
+      "at": "2026-11-24T22:23:15Z",
+      "url": "https://mailchi.mp/53c5eb4ede85/happy-thanksgiving-from-englewood"
+    },
+    {
+      "title": "Celebrating God's Work in Englewood and in Carol Stream",
+      "sent": "2026-11-06",
+      "at": "2026-11-06T17:17:08Z",
+      "url": "https://mailchi.mp/46079edbfc17/celebrating-gods-work-in-englewood-and-in-carol-stream-13925700"
+    },
+    {
+      "title": "Celebrating God's Work in Englewood and in Carol Stream",
+      "sent": "2026-11-05",
+      "at": "2026-11-06T00:53:47Z",
+      "url": "https://mailchi.mp/b25ad14efd62/celebrating-gods-work-in-englewood-and-in-carol-stream"
+    },
+    {
+      "title": "What your Thursday morning did",
+      "sent": "2026-11-05",
+      "at": "2026-11-06T00:51:43Z",
+      "url": "https://mailchi.mp/0f8986f852ae/what-your-thursday-morning-did"
+    },
+    {
+      "title": "Nine weeks for Illinois to say yes to its own children",
+      "sent": "2026-10-27",
+      "at": "2026-10-27T15:19:29Z",
+      "url": "https://mailchi.mp/24fe812c2dae/nine-weeks-for-illinois-to-say-yes-to-its-own-children"
+    },
+    {
+      "title": "The last lesson is still on the whiteboard...",
+      "sent": "2026-10-24",
+      "at": "2026-10-24T20:09:03Z",
+      "url": "https://mailchi.mp/c70606f43cd3/the-last-lesson-is-still-on-the-whiteboard-13925239"
+    }
+  ]
+}
