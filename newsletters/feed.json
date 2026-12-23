@@ -2,6 +2,12 @@
   "about": "Campaigns sent from Mailchimp, newest first. Written by .github/workflows/newsletter-feed.yml and read by the /newsletters/ page. Not edited by hand.",
   "campaigns": [
     {
+      "title": "The Great Red Dragon of Christmas",
+      "sent": "2026-12-23",
+      "at": "2026-12-23T18:37:16Z",
+      "url": "https://mailchi.mp/c779ec780826/the-great-red-dragon-of-christmas"
+    },
+    {
       "title": "A second $50,000 match",
       "sent": "2026-12-06",
       "at": "2026-12-06T22:20:03Z",
