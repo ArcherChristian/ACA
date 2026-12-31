@@ -61,19 +61,19 @@
     .count { background: var(--cream); padding: 76px 0 80px; text-align: center; }
     .count h2 { font-size: clamp(1.7rem, 3.4vw, 2.4rem); margin: 6px 0 10px; }
     .count-lead { color: var(--muted); max-width: 620px; margin: 0 auto; font-size: 1.08rem; }
-    .count-clock { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; max-width: 760px; margin: 40px auto 0; }
+    .count-clock { display: flex; justify-content: center; margin: 40px auto 0; }
     .count-clock div {
         background: linear-gradient(160deg, var(--dark-blue), var(--navy-deep));
-        border-radius: 14px; padding: 30px 8px 22px; box-shadow: var(--shadow-lift);
+        border-radius: 16px; padding: 34px 64px 28px; min-width: 280px; box-shadow: var(--shadow-lift);
         border-bottom: 4px solid var(--archer-yellow);
     }
     .count-clock b {
         display: block; font-family: 'Poppins', sans-serif; font-weight: 700; line-height: 1;
-        font-size: clamp(2.3rem, 8vw, 4.4rem); color: var(--archer-yellow); font-variant-numeric: tabular-nums;
+        font-size: clamp(4.5rem, 16vw, 7.5rem); color: var(--archer-yellow); font-variant-numeric: tabular-nums;
     }
     .count-clock span {
-        display: block; margin-top: 12px; font-family: 'Poppins', sans-serif; font-weight: 600;
-        font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255,255,255,0.8);
+        display: block; margin-top: 14px; font-family: 'Poppins', sans-serif; font-weight: 600;
+        font-size: 0.9rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255,255,255,0.8);
     }
     .count-facts { margin-top: 30px; font-family: 'Poppins', sans-serif; font-weight: 500; color: var(--dark-blue); font-size: 1rem; }
     .count-facts i { font-style: normal; color: var(--archer-blue); padding: 0 10px; }
@@ -115,9 +115,7 @@
         .thanks-figures .total { grid-column: 1 / -1; }
         .thanks-figures div { padding: 22px 10px 18px; }
         .count { padding: 56px 0 60px; }
-        .count-clock { gap: 8px; }
-        .count-clock div { padding: 20px 4px 14px; border-radius: 10px; }
-        .count-clock span { font-size: 0.58rem; letter-spacing: 0.1em; }
+        .count-clock div { padding: 26px 40px 22px; min-width: 220px; }
         .count-facts i { padding: 0 5px; }
     }
     .gift-switch { text-align: center; margin-bottom: 14px; }
@@ -328,11 +326,8 @@
             <span class="kicker">Now, the Launch</span>
             <h2 id="count-title">The First Day of School Is Coming</h2>
             <p class="count-lead" id="count-lead">On Monday, August 23, 2027, Archer Christian Academy opens its doors in Englewood.</p>
-            <div class="count-clock" id="count-clock" role="timer" aria-label="Time until the first day of school, 8:00 a.m. on August 23, 2027">
-                <div><b id="cd-d">&ndash;</b><span>Days</span></div>
-                <div><b id="cd-h">&ndash;</b><span>Hours</span></div>
-                <div><b id="cd-m">&ndash;</b><span>Minutes</span></div>
-                <div><b id="cd-s">&ndash;</b><span>Seconds</span></div>
+            <div class="count-clock" id="count-clock" role="timer" aria-label="Days until the first day of school, August 23, 2027">
+                <div><b id="cd-d">&ndash;</b><span id="cd-label">Days to go</span></div>
             </div>
             <p class="count-facts">42 students<i>&bull;</i>3 classrooms<i>&bull;</i>Kindergarten through 2nd grade</p>
         </div>
@@ -477,32 +472,34 @@
     </script>
 
     <script>
-    /* Countdown to the first day of school: 8:00 a.m. on Monday, August 23, 2027, in Chicago
-       (Central Daylight Time, UTC-5, so 13:00 UTC). Every visitor sees the same clock. */
+    /* Countdown to the first day of school, in whole calendar days on Chicago's calendar:
+       the number drops by one each night at midnight Central time, for every visitor. */
     (function () {
-        var OPENS = Date.UTC(2027, 7, 23, 13, 0, 0);
-        var d = document.getElementById('cd-d'), h = document.getElementById('cd-h'),
-            m = document.getElementById('cd-m'), s = document.getElementById('cd-s');
+        var d = document.getElementById('cd-d');
         if (!d) return;
-        var two = function (n) { return (n < 10 ? '0' : '') + n; };
-        var timer;
+        var OPENS = Date.UTC(2027, 7, 23);
+        function chicagoToday() {
+            try {
+                var parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(new Date());
+                var v = {}; parts.forEach(function (p) { v[p.type] = +p.value; });
+                return Date.UTC(v.year, v.month - 1, v.day);
+            } catch (e) {
+                var n = new Date(); return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate());
+            }
+        }
         function tick() {
-            var left = OPENS - Date.now();
-            if (left <= 0) {
-                clearInterval(timer);
+            var days = Math.round((OPENS - chicagoToday()) / 86400000);
+            if (days <= 0) {
                 document.getElementById('count-clock').hidden = true;
                 document.getElementById('count-title').textContent = 'School Is in Session';
                 document.getElementById('count-lead').textContent = 'Archer Christian Academy opened its doors in Englewood on August 23, 2027.';
                 return;
             }
-            var sec = Math.floor(left / 1000);
-            d.textContent = Math.floor(sec / 86400);
-            h.textContent = two(Math.floor(sec % 86400 / 3600));
-            m.textContent = two(Math.floor(sec % 3600 / 60));
-            s.textContent = two(sec % 60);
+            d.textContent = days;
+            document.getElementById('cd-label').textContent = days === 1 ? 'Day to go' : 'Days to go';
         }
         tick();
-        timer = setInterval(tick, 1000);
+        setInterval(tick, 60000);
     })();
     </script>
 
