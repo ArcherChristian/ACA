@@ -328,7 +328,7 @@
             <span class="kicker">Now, the Launch</span>
             <h2 id="count-title">The First Day of School Is Coming</h2>
             <p class="count-lead" id="count-lead">On Monday, August 23, 2027, Archer Christian Academy opens its doors in Englewood.</p>
-            <div class="count-clock" id="count-clock" role="timer" aria-label="Time until the first day of school, August 23, 2027">
+            <div class="count-clock" id="count-clock" role="timer" aria-label="Time until the first day of school, 8:00 a.m. on August 23, 2027">
                 <div><b id="cd-d">&ndash;</b><span>Days</span></div>
                 <div><b id="cd-h">&ndash;</b><span>Hours</span></div>
                 <div><b id="cd-m">&ndash;</b><span>Minutes</span></div>
@@ -477,10 +477,10 @@
     </script>
 
     <script>
-    /* Countdown to the first day of school: the start of Monday, August 23, 2027, in Chicago
-       (Central Daylight Time, UTC-5), so every visitor sees the same clock. */
+    /* Countdown to the first day of school: 8:00 a.m. on Monday, August 23, 2027, in Chicago
+       (Central Daylight Time, UTC-5, so 13:00 UTC). Every visitor sees the same clock. */
     (function () {
-        var OPENS = Date.UTC(2027, 7, 23, 5, 0, 0);
+        var OPENS = Date.UTC(2027, 7, 23, 13, 0, 0);
         var d = document.getElementById('cd-d'), h = document.getElementById('cd-h'),
             m = document.getElementById('cd-m'), s = document.getElementById('cd-s');
         if (!d) return;
