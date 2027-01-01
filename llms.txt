@@ -49,4 +49,5 @@
 ## Optional
 
 - [Non-Discriminatory Policy](https://archerchristian.org/policy/): Notice of nondiscriminatory policy as to students
+- [Privacy](https://archerchristian.org/privacy/): What this website collects, how it is used, and how to reach the school about it
 - [Sitemap](https://archerchristian.org/sitemap.xml)
