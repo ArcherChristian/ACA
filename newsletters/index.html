@@ -54,12 +54,14 @@
           "@type": "Article",
           "url": "https://archerchristian.org/newsletters/2027/new-year/",
           "headline": "You Did It!",
+          "datePublished": "2027-01-01",
           "publisher": { "@id": "https://archerchristian.org/#organization" }
         },
         {
           "@type": "Article",
           "url": "https://archerchristian.org/newsletters/2026/christmas/",
           "headline": "The Great Red Dragon of Christmas",
+          "datePublished": "2026-12-23",
           "publisher": { "@id": "https://archerchristian.org/#organization" }
         },
         {
@@ -136,8 +138,9 @@
     </script>
     <style>
     /* Newsletter hub. These rules live in the page (not styles.css) so the page works the
-       moment it is deployed on its own. Desktop: the latest issue and the archive on the left,
-       the subscribe card on the right. Phones: latest issue, then subscribe, then the archive. */
+       moment it is deployed on its own. Desktop: the latest issue and six past issues on the left,
+       the subscribe card on the right. Phones: latest issue, then subscribe, then past issues.
+       The rules for the issue rows are repeated in archive/index.html; change both together. */
     .news { background: var(--paper); padding: 56px 0 80px; }
     .news-layout {
         display: grid;
@@ -167,12 +170,10 @@
     .latest-body h2 { font-size: 1.7rem; margin-bottom: 10px; }
     .latest-body p { color: var(--muted); }
     .latest-body .read-more-link { margin-top: 18px; display: inline-block; }
-    /* An issue written into the page before it is sent stays out of sight until the script at the foot of the
-       page shows it. A campaign the page was never told about gets a plain card (no photograph, no summary). */
-    .latest-card[hidden], .issue-list li[hidden] { display: none; }
+    /* A card written into the page before its issue is sent stays out of sight until issues.js shows it.
+       If an email nobody prepared is newer than the card's issue, the card drops the word "Latest". */
+    .latest-card[hidden] { display: none; }
     .latest-card.is-earlier .latest-tag { display: none; }
-    .latest-auto .latest-body { padding: 24px 32px 26px; }
-    .latest-auto .latest-body h2 { font-size: 1.35rem; margin-bottom: 0; }
 
     .news-subscribe .form-box { padding: 32px 28px 28px; }
     .news-subscribe h3 { margin-bottom: 8px; }
@@ -180,18 +181,17 @@
 
     .news-issues h2 { font-size: 1.5rem; margin-bottom: 20px; }
     .issue-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-    .issue-list li, .issue-archive summary {
+    .issue-list li, .issue-more {
+        display: grid;
+        grid-template-columns: 164px minmax(0, 1fr);
+        gap: 4px 20px;
+        align-items: baseline;
         padding: 18px 22px;
         background: var(--white);
         border: 1px solid var(--line);
         border-radius: var(--radius);
     }
-    .issue-list li, .archive-row {
-        display: grid;
-        grid-template-columns: 164px minmax(0, 1fr);
-        gap: 4px 20px;
-        align-items: baseline;
-    }
+    .issue-list li[hidden] { display: none; }
     .issue-date { font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--archer-blue); }
     .issue-title { font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 1.05rem; line-height: 1.3; color: var(--dark-blue); }
     .issue-title a { color: inherit; }
@@ -199,20 +199,16 @@
     .issue-sum { grid-column: 2; font-size: 0.92rem; color: var(--muted); line-height: 1.65; }
     .issue-tag { display: inline-block; white-space: nowrap; font-family: 'Poppins', sans-serif; font-size: 0.72rem; font-weight: 500; letter-spacing: 0.04em; color: var(--muted); }
     .issue-tag::before { content: "\00b7"; margin: 0 6px 0 2px; }
-    /* The list holds the newest issues only. The rest sit in the archive under it, which opens in place.
-       styles.css gives every details element the site's accordion look: one box around the whole of it, and
-       the plus and minus marks. These rules keep the marks and undo the box, so that the heading is one card
-       and the issues under it are cards of their own. */
-    .issue-archive { margin: 12px 0 0; background: none; border: 0; border-radius: 0; overflow: visible; }
-    .issue-archive:hover { box-shadow: none; }
-    .issue-archive summary { display: block; padding-right: 52px; font: inherit; color: inherit; transition: border-color 0.2s ease; }
-    .issue-archive summary:hover { background: var(--white); border-color: var(--archer-blue); }
-    .issue-archive summary:hover .issue-title { color: var(--archer-blue); }
-    .issue-archive summary:focus-visible { outline: 3px solid rgba(29,110,203,0.45); outline-offset: 2px; }
-    .issue-archive[open] summary { margin-bottom: 12px; border-color: var(--archer-blue); }
-    .issue-archive .when-open, .issue-archive[open] .when-closed { display: none; }
-    .issue-archive[open] .when-open { display: inline; }
     .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+    /* The issue on the card above is not repeated in the list, and the list stops at data-show issues. */
+    .issue-list li.is-lead, .issue-list li.is-beyond { display: none; }
+    /* The last row leads to the archive page, where every issue is listed. */
+    .issue-more { margin-top: 12px; position: relative; padding-right: 56px; color: inherit; text-decoration: none; transition: border-color 0.2s ease; }
+    .issue-more::after { content: "\2192"; position: absolute; right: 22px; top: 50%; transform: translateY(-50%); font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 1.15rem; color: var(--archer-blue); transition: transform 0.2s ease; }
+    .issue-more:hover { border-color: var(--archer-blue); }
+    .issue-more:hover .issue-title { color: var(--archer-blue); }
+    .issue-more:hover::after { transform: translate(4px, -50%); }
+    .issue-more:focus-visible { outline: 3px solid rgba(29,110,203,0.45); outline-offset: 2px; }
 
     @media (max-width: 900px) {
         .news { padding-top: 40px; }
@@ -221,15 +217,13 @@
     @media (max-width: 600px) {
         .latest-body { padding: 22px 20px 26px; }
         .latest-body h2 { font-size: 1.4rem; }
-        .latest-auto .latest-body { padding: 20px 20px 22px; }
-        .latest-auto .latest-body h2 { font-size: 1.2rem; }
         .news-subscribe .form-box { padding: 26px 16px 22px; }   /* give the embedded form more room on phones */
-        .issue-list li, .issue-archive summary { padding: 16px 18px; }
-        .issue-archive summary { padding-right: 48px; }
+        .issue-list li, .issue-more { padding: 16px 18px; }
+        .issue-more { padding-right: 50px; }
     }
     /* Where the column is narrow (phones, and small laptops with the form beside the list) the date sits above the title. */
     @media (max-width: 600px), (min-width: 901px) and (max-width: 1040px) {
-        .issue-list li, .archive-row { grid-template-columns: 1fr; gap: 2px; }
+        .issue-list li, .issue-more { grid-template-columns: 1fr; gap: 2px; }
         .issue-sum { grid-column: 1; margin-top: 4px; }
     }
     </style>
@@ -278,34 +272,18 @@
         <div class="container news-layout">
 
             <!-- ======= LATEST ISSUE =======
-                 One card for each issue that has a photograph; the page shows the card of the newest issue in the
-                 Past Issues list. A card marked hidden belongs to an issue that has not been sent yet. -->
+                 The card of the newest issue. When the next issue is prepared, add its card above this one with
+                 the attribute hidden; issues.js shows it, and hides this one, once the email has gone out. Then
+                 drop the older card at the next rebuild. Each card belongs to the Past Issues row whose data-card
+                 names it. -->
             <div class="news-latest" id="latest">
-                <a href="2027/new-year/" class="latest-card" id="card-new-year-2027" hidden>
-                    <img src="2027/new-year/card.jpg" alt="You did it! The year-end challenge is met. White and yellow lettering on navy, with confetti falling." width="1200" height="630" style="aspect-ratio: 1200 / 630;" loading="lazy" decoding="async">
+                <a href="2027/new-year/" class="latest-card" id="card-new-year-2027">
+                    <img src="2027/new-year/card.jpg" alt="You did it! The year-end challenge is met. White and yellow lettering on navy, with confetti falling." width="1200" height="630" style="aspect-ratio: 1200 / 630;" loading="eager" decoding="async">
                     <div class="latest-body">
                         <span class="kicker"><span><span class="latest-tag">Latest &bull; </span>New Year 2027</span></span>
                         <h2>You Did It!</h2>
                         <p>The year-end challenge is met: more than $50,000 given, every dollar tripled, and more than $150,000 for Archer. With the road from today to the first bell on August&nbsp;23, and an invitation to pass the news along.</p>
                         <span class="read-more-link">Read the New Year update &rarr;</span>
-                    </div>
-                </a>
-                <a href="2026/christmas/" class="latest-card" id="card-christmas-2026" hidden>
-                    <img src="2026/christmas/nativity-dragon.jpg" alt="A ceramic nativity on a wooden shelf: Mary, Joseph, and the manger in a cave-shaped stable with a star at its peak. A red dragon crouches beside it, its head turned toward the manger." width="1440" height="720" style="aspect-ratio: 1440 / 720;" loading="lazy" decoding="async">
-                    <div class="latest-body">
-                        <span class="kicker"><span><span class="latest-tag">Latest &bull; </span>Christmas 2026</span></span>
-                        <h2>The Great Red Dragon of Christmas</h2>
-                        <p>A nativity with a peculiar party: a red dragon. A Christmas letter from Revelation&nbsp;12 about the night the dragon went hungry, and why we want the children of Englewood to know that child.</p>
-                        <span class="read-more-link">Read the Christmas letter &rarr;</span>
-                    </div>
-                </a>
-                <a href="2026/december/" class="latest-card" id="card-december-2026">
-                    <img src="2026/december/bibleclub.jpg" alt="A room full of kids at the after-school club, gathered around a folding table and on the couches with Bibles in their hands." width="1600" height="900" style="aspect-ratio: 1600 / 900;" loading="eager" decoding="async">
-                    <div class="latest-body">
-                        <span class="kicker"><span><span class="latest-tag">Latest &bull; </span>December 2026</span></span>
-                        <h2>Every Gift Doubled</h2>
-                        <p>Giving Tuesday and a word for Advent: a family&rsquo;s $50,000 challenge to double every gift, a door that may be opening for a location, and a Latin postscript on what <em>adventus</em> meant to Rome before the church gave the word to a King.</p>
-                        <span class="read-more-link">Read the December update &rarr;</span>
                     </div>
                 </a>
             </div>
@@ -322,21 +300,23 @@
                 </div>
             </aside>
 
-            <!-- ======= PAST ISSUES ======= -->
+            <!-- ======= PAST ISSUES =======
+                 The newest issues, newest first. The first row belongs to the card above (class is-lead keeps it
+                 out of the list); the six after it are shown, and every issue is listed on the archive page
+                 (archive/index.html), which must gain the same row whenever one is added here.
+                 To prepare the next issue before it is sent, add its row at the top of both lists with
+                 data-card, data-mc (the email's subject line), data-await, data-reveal (a day by which it has
+                 surely gone out) and hidden; issues.js does the rest, in both pages. -->
             <div class="news-issues" id="issues">
                 <h2>Past Issues</h2>
-                <!-- The list shows the newest issues (data-show says how many); older ones sit in the archive under
-                     it. New emails are added to the top of this list by the script at the foot of the page, which
-                     also moves the oldest into the archive. To keep an email off the page for good, put its subject
-                     line in data-skip (several are separated by |). -->
-                <ol class="issue-list" data-skip="" data-show="6">
-                    <li id="issue-new-year-2027" data-card="card-new-year-2027" data-mc="You did it!" data-await data-reveal="2027-01-02" hidden>
-                        <span class="issue-date">New Year 2027</span>
+                <ol class="issue-list" data-show="6">
+                    <li id="issue-new-year-2027" class="is-lead" data-card="card-new-year-2027" data-sent="2027-01-01" data-mc="You did it!">
+                        <span class="issue-date">January 1, 2027</span>
                         <span class="issue-title"><a href="2027/new-year/">You Did It!</a></span>
                         <span class="issue-sum">The year-end challenge is met, and the road from today to the first day of school.</span>
                     </li>
-                    <li id="issue-christmas-2026" data-card="card-christmas-2026" data-mc="The Great Red Dragon of Christmas" data-await data-reveal="2026-12-25" hidden>
-                        <span class="issue-date">Christmas 2026</span>
+                    <li data-sent="2026-12-23" data-mc="The Great Red Dragon of Christmas">
+                        <span class="issue-date">December 23, 2026</span>
                         <span class="issue-title"><a href="2026/christmas/">The Great Red Dragon of Christmas</a></span>
                         <span class="issue-sum">A Christmas letter from Revelation&nbsp;12: the dragon at the manger, the baby who cried, and the children of Englewood.</span>
                     </li>
@@ -345,7 +325,7 @@
                         <span class="issue-title"><a href="https://mailchi.mp/a3e167e10d48/a-second-50000-match-13926593" target="_blank" rel="noopener">A Second $50,000 Match<span class="visually-hidden"> (opens in a new window)</span></a></span>
                         <span class="issue-sum">A year-end letter on twenty-five years in Englewood, D.L. Moody and the children of Chicago, and a second family&rsquo;s $50,000 challenge.</span>
                     </li>
-                    <li id="issue-december-2026" data-card="card-december-2026" data-sent="2026-12-01" data-mc="A $50,000 match for Archer this Giving Tuesday">
+                    <li data-sent="2026-12-01" data-mc="A $50,000 match for Archer this Giving Tuesday">
                         <span class="issue-date">December 1, 2026</span>
                         <span class="issue-title"><a href="2026/december/">Every Gift Doubled</a></span>
                         <span class="issue-sum">Giving Tuesday and a word for Advent: a $50,000 challenge, a door that may be opening for a location, and a Latin postscript on the arrival of a King.</span>
@@ -360,66 +340,17 @@
                         <span class="issue-title"><a href="2026/november/">Englewood&rsquo;s Mornings</a></span>
                         <span class="issue-sum">The short version of our Vision Breakfast in Carol Stream, Ray&rsquo;s story, and what comes next on Giving Tuesday.</span>
                     </li>
-                    <li>
+                    <li data-sent="2026-10-02">
                         <span class="issue-date">October 2, 2026</span>
                         <span class="issue-title"><a href="2026/october/">The Most Powerful Weapon</a></span>
                         <span class="issue-sum">A look inside an abandoned Englewood school, and why we press on.</span>
                     </li>
-                    <li>
-                        <span class="issue-date">September 10, 2026</span>
-                        <span class="issue-title"><a href="2026/september/">Happy First Day!</a></span>
-                        <span class="issue-sum">Another school year is underway in Englewood, and the 365-day countdown to the first day of Archer has begun.</span>
-                    </li>
                 </ol>
-                <details class="issue-archive" id="archive">
-                    <summary><span class="archive-row">
-                        <span class="issue-date">Earlier</span>
-                        <span class="issue-title"><span class="when-closed">See the full archive</span><span class="when-open">The full archive</span></span>
-                        <span class="issue-sum">Every letter back to June 2025.</span>
-                    </span></summary>
-                    <ol class="issue-list">
-                        <li>
-                            <span class="issue-date">August 4, 2026</span>
-                            <span class="issue-title"><a href="2026/summer/">A Year of God&rsquo;s Faithfulness in Englewood</a></span>
-                            <span class="issue-sum">Our fiscal year-end update: stories from the after-school program, and an introduction to Michelle Kelley, Archer&rsquo;s first Director of Operations.</span>
-                        </li>
-                        <li>
-                            <span class="issue-date">July 3, 2026</span>
-                            <span class="issue-title"><a href="https://us10.campaign-archive.com/?u=fe26618b0f436d02dabd8e956&amp;id=545ef00658" target="_blank" rel="noopener">A Happy 250th from Englewood<span class="visually-hidden"> (opens in a new window)</span></a><span class="issue-tag">Englewood Family Outreach</span></span>
-                            <span class="issue-sum">Summer Club in full swing, and the school launch ratcheting up ahead of Fall 2027.</span>
-                        </li>
-                        <li>
-                            <span class="issue-date">April 14, 2026</span>
-                            <span class="issue-title"><a href="2026/spring/">The Bow Is Being Drawn</a></span>
-                            <span class="issue-sum">Archer Christian Academy launches Fall 2027, and the arrow is almost ready to fly.</span>
-                        </li>
-                        <li>
-                            <span class="issue-date">December 27, 2025</span>
-                            <span class="issue-title"><a href="https://us10.campaign-archive.com/?u=fe26618b0f436d02dabd8e956&amp;id=0b59759c56" target="_blank" rel="noopener">The Dragon Behind the Manger<span class="visually-hidden"> (opens in a new window)</span></a><span class="issue-tag">Englewood Family Outreach</span></span>
-                            <span class="issue-sum">A Christmas letter on the battle behind the nativity, and why we are building a school of high expectations in Englewood.</span>
-                        </li>
-                        <li>
-                            <span class="issue-date">December 1, 2025</span>
-                            <span class="issue-title"><a href="https://us10.campaign-archive.com/?u=fe26618b0f436d02dabd8e956&amp;id=9ee0010445" target="_blank" rel="noopener">Sustain the Pipeline, Build the Launchpad<span class="visually-hidden"> (opens in a new window)</span></a><span class="issue-tag">Englewood Family Outreach</span></span>
-                            <span class="issue-sum">Giving Tuesday: sustaining the after-school club while building toward the school.</span>
-                        </li>
-                        <li>
-                            <span class="issue-date">November 1, 2025</span>
-                            <span class="issue-title"><a href="https://us10.campaign-archive.com/?u=fe26618b0f436d02dabd8e956&amp;id=7bfa0fe412" target="_blank" rel="noopener">Announcing!!!<span class="visually-hidden"> (opens in a new window)</span></a></span>
-                            <span class="issue-sum">The school has a name: Archer Christian Academy. Our logo, our prospectus, and our motto, <em>sagitta vera</em>.</span>
-                        </li>
-                        <li>
-                            <span class="issue-date">July 25, 2025</span>
-                            <span class="issue-title"><a href="https://us10.campaign-archive.com/?u=fe26618b0f436d02dabd8e956&amp;id=296d8e7130" target="_blank" rel="noopener">Restoring Integrity in Education<span class="visually-hidden"> (opens in a new window)</span></a><span class="issue-tag">Englewood Family Outreach</span></span>
-                            <span class="issue-sum">Why the failures of the public system make a classical Christian school in Englewood more vital than ever.</span>
-                        </li>
-                        <li>
-                            <span class="issue-date">June 30, 2025</span>
-                            <span class="issue-title"><a href="https://us10.campaign-archive.com/?u=fe26618b0f436d02dabd8e956&amp;id=137fc4d720" target="_blank" rel="noopener">Giants Ahead&hellip;<span class="visually-hidden"> (opens in a new window)</span></a><span class="issue-tag">Englewood Family Outreach</span></span>
-                            <span class="issue-sum">The vision for a new school in Englewood kicks into high gear.</span>
-                        </li>
-                    </ol>
-                </details>
+                <a class="issue-more" href="archive/">
+                    <span class="issue-date">Earlier</span>
+                    <span class="issue-title">See the full archive</span>
+                    <span class="issue-sum">Every letter back to June 2025.</span>
+                </a>
             </div>
 
         </div>
@@ -487,148 +418,7 @@
     document.querySelectorAll('#site-nav a').forEach(a => a.addEventListener('click', () => document.body.classList.remove('nav-open')));
     </script>
 
-    <script>
-    /* Keeps this page current without anyone editing it.
-       A workflow in the site's GitHub repository (.github/workflows/newsletter-feed.yml) copies the list of
-       campaigns sent from Mailchimp into newsletters/feed.json about once an hour. This script reads that list and
-         1. shows an issue that was written into this page ahead of time (data-await) once Mailchimp reports it sent;
-         2. lists any campaign sent after the newest issue written into this page, linked to Mailchimp's copy;
-         3. keeps the list to its newest issues (data-show) by moving the ones beyond that into the archive under it.
-       An issue is matched to its campaign by the email's subject line (data-mc; several subjects are separated by |).
-       data-sent is the day the issue first went out. data-reveal is the day a waiting issue appears even if the
-       list cannot be read. A subject named in the list's data-skip is never listed. When the list cannot be read
-       at all, the page stays exactly as it is written. */
-    (function () {
-        var FEEDS = ['https://raw.githubusercontent.com/ArcherChristian/ACA/main/newsletters/feed.json', 'feed.json'];
-        var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-        var list = document.querySelector('.issue-list');
-        var older = document.querySelector('.issue-archive .issue-list');
-        var box = document.getElementById('latest');
-        if (!list || !box) return;
-        var show = parseInt(list.getAttribute('data-show'), 10) || 0;
-
-        function norm(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').replace(/^ | $/g, ''); }
-        function same(a, b) { return a === b || (a.length > 11 && b.length > 11 && (a.indexOf(b) > -1 || b.indexOf(a) > -1)); }
-        function monthOf(day) { return MONTHS[+day.slice(5, 7) - 1] + ' ' + day.slice(0, 4); }
-        function dateOf(day) { return MONTHS[+day.slice(5, 7) - 1] + ' ' + (+day.slice(8, 10)) + ', ' + day.slice(0, 4); }
-        function make(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; }
-        function link(c) { var a = make('a', '', c.title); a.href = c.url; a.target = '_blank'; a.rel = 'noopener'; return a; }
-        function aside() { return make('span', 'visually-hidden', ' (opens in a new window)'); }
-        function issues() { return [].slice.call(list.children).concat(older ? [].slice.call(older.children) : []); }   // newest first
-
-        // What this page already knows: the subjects its issues went out under, and the newest send among them.
-        var claims = [], cutoff = '';
-        var skip = (list.getAttribute('data-skip') || '').split('|').map(norm).filter(Boolean);
-        issues().forEach(function (li) {
-            (li.getAttribute('data-mc') || '').split('|').forEach(function (s) { if (norm(s)) claims.push({ key: norm(s), li: li }); });
-            var day = li.getAttribute('data-sent') || '';
-            if (day > cutoff) cutoff = day;
-        });
-
-        // c is the campaign that proved the issue sent; without it the issue is shown on the strength of its date alone.
-        function reveal(li, c) {
-            li.hidden = false;
-            li.removeAttribute('data-await');
-            if (!c) return;
-            li.setAttribute('data-sent', c.at);
-            var when = li.querySelector('.issue-date');
-            if (when) when.textContent = dateOf(c.sent);
-        }
-
-        function autoItem(c) {
-            var li = make('li'), title = make('span', 'issue-title'), a = link(c);
-            a.appendChild(aside());
-            title.appendChild(a);
-            li.appendChild(make('span', 'issue-date', dateOf(c.sent)));
-            li.appendChild(title);
-            return li;
-        }
-
-        function autoCard(c) {
-            var a = link(c), body = make('div', 'latest-body');
-            a.textContent = '';
-            a.className = 'latest-card latest-auto';
-            body.appendChild(make('span', 'kicker', 'Latest \u2022 ' + monthOf(c.sent)));
-            body.appendChild(make('h2', '', c.title));
-            body.appendChild(make('span', 'read-more-link', 'Read this update \u2192'));
-            body.appendChild(aside());
-            a.appendChild(body);
-            return a;
-        }
-
-        // The lead card is the card of the newest listed issue that has one. A campaign newer than that issue,
-        // one this page was never told about, gets a plain card of its own above it.
-        function lead(fresh) {
-            var featured = null, featuredAt = '';
-            issues().some(function (li) {
-                if (li.hidden || !li.getAttribute('data-card')) return false;
-                featured = document.getElementById(li.getAttribute('data-card'));
-                featuredAt = li.getAttribute('data-sent') || '9';   // shown for its date, send time unknown: treat as newest
-                return !!featured;
-            });
-            [].forEach.call(box.querySelectorAll('.latest-card'), function (card) {
-                if (card.className.indexOf('latest-auto') > -1) box.removeChild(card);
-                else if (featured) card.hidden = card !== featured;
-            });
-            var newest = fresh && fresh[0];
-            var ahead = !!(newest && newest.at > featuredAt);
-            if (featured) featured.classList.toggle('is-earlier', ahead);
-            if (ahead) box.insertBefore(autoCard(newest), box.firstChild);
-        }
-
-        // The list keeps its newest issues; whatever is beyond data-show goes to the top of the archive.
-        function trim() {
-            if (!older || !show) return;
-            var shown = [].filter.call(list.children, function (li) { return !li.hidden; });
-            for (var i = shown.length - 1; i >= show; i--) older.insertBefore(shown[i], older.firstChild);
-        }
-
-        function apply(feed) {
-            var seen = {}, order = [], fresh = [], top = [];
-            feed.campaigns.forEach(function (c) {
-                if (!c || typeof c.title !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(c.sent)) return;
-                if (!/^https:\/\/(mailchi\.mp|[a-z0-9]+\.campaign-archive\.com|eepurl\.com)\//.test(c.url)) return;
-                var key = norm(c.title), at = String(c.at || c.sent);
-                if (!key) return;
-                if (!seen[key]) { seen[key] = { title: c.title, sent: c.sent, at: at, url: c.url }; order.push(key); }
-                else if (at < seen[key].at) { seen[key] = { title: c.title, sent: c.sent, at: at, url: c.url }; }   // a resend: keep the first send
-            });
-            order.forEach(function (key) {
-                var c = seen[key], owner = null;
-                if (skip.some(function (s) { return same(s, key); })) return;
-                claims.forEach(function (k) { if (!owner && same(k.key, key)) owner = k.li; });
-                if (owner) {
-                    if (!owner.getAttribute('data-sent')) { reveal(owner, c); top.push({ at: c.at, node: owner }); }
-                } else if (cutoff && c.sent > cutoff) {
-                    fresh.push(c);
-                    top.push({ at: c.at, node: autoItem(c) });
-                }
-            });
-            top.sort(function (a, b) { return a.at < b.at ? -1 : a.at > b.at ? 1 : 0; });
-            top.forEach(function (t) { list.insertBefore(t.node, list.firstChild); });   // newest ends on top
-            fresh.sort(function (a, b) { return a.at < b.at ? 1 : a.at > b.at ? -1 : 0; });
-            lead(fresh);
-            trim();
-        }
-
-        // A waiting issue appears on its data-reveal day whether or not the list can be read.
-        var now = new Date();
-        var today = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2);
-        [].forEach.call(list.querySelectorAll('li[data-await][data-reveal]'), function (li) {
-            if (today >= li.getAttribute('data-reveal')) reveal(li);
-        });
-        lead(null);
-        trim();
-
-        (function load(i) {
-            if (i >= FEEDS.length || !window.fetch) return;
-            fetch(FEEDS[i])
-                .then(function (r) { if (!r.ok) throw 0; return r.json(); })
-                .then(function (feed) { if (!feed || !feed.campaigns || !feed.campaigns.forEach) throw 0; return feed; })
-                .then(function (feed) { try { apply(feed); } catch (e) {} }, function () { load(i + 1); });
-        })(0);
-    })();
-    </script>
+    <script src="issues.js"></script>
 
     <script src="../site.js" defer></script>
 </body>
