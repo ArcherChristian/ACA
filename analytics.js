@@ -69,27 +69,34 @@
 
   /* ---- Little Green Light forms ----
      The form sits in a frame from another site, so this page cannot see inside it. What it can see:
-       - the frame loads once with the empty form, and again when the form has been sent;
-       - when something needs fixing, the form also sends a "scroll-N" message to bring it into view.
-     So a second load with no "scroll-N" message around it means the form went through. */
+       - the frame loads once with the empty form, and again after the form is sent;
+       - the page in the frame can send "scroll-N", meaning "bring the spot N pixels down into view."
+     The thank-you page and a form sent back for fixing both do both, so look at N. The thank-you
+     page points near its own top (0 or 30). A form that needs fixing points at its error message,
+     far below (about 230 or more). A second load counts as sent unless it points that far down.
+     Forms set to "Redirect to URL" leave Little Green Light, say nothing more, and count as sent. */
   var sent = FORMS[path];
   if (!sent) return;
 
+  var ERROR_DEPTH = 120;
   var forms = [];
   function isForm(el) {
     return !!el && el.tagName === 'IFRAME' && String(el.src).indexOf(LGL) === 0;
   }
   function record(frame) {
     for (var i = 0; i < forms.length; i++) if (forms[i].frame === frame) return forms[i];
-    var r = { frame: frame, loads: 0, scrolled: 0 };
+    var r = { frame: frame, loads: 0, heard: 0, scrolled: 0, depth: 0 };
     forms.push(r);
     return r;
   }
 
   window.addEventListener('message', function (e) {
-    if (e.origin !== LGL || String(e.data).indexOf('scroll-') !== 0) return;
+    if (e.origin !== LGL) return;
+    var scroll = /^scroll-(-?\d+)/.exec(String(e.data));
     forms.forEach(function (r) {
-      if (r.frame.contentWindow === e.source) r.scrolled = Date.now();
+      if (r.frame.contentWindow !== e.source) return;
+      r.heard = Date.now();
+      if (scroll) { r.scrolled = r.heard; r.depth = Number(scroll[1]); }
     });
   }, true);
 
@@ -100,8 +107,9 @@
     if (r.loads < 2) return;
     var at = Date.now();
     setTimeout(function () {
-      if (r.scrolled < at - 1500) countOnce(sent);
-    }, 2000);
+      var needsFixing = r.heard >= at && r.scrolled > at - 4000 && r.depth > ERROR_DEPTH;
+      if (!needsFixing) countOnce(sent);
+    }, 1000);
   }, true);
 
   /* A family that has clicked into the application has started it. */
